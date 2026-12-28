@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Temple Run — Level 1: Ancient Sanctum</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #140f0a;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff3d6;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 16px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .hud-group {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .pill {
+      background: rgba(20, 14, 8, 0.72);
+      border: 1.5px solid rgba(244, 196, 98, 0.55);
+      border-radius: 999px;
+      padding: 8px 16px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.4px;
+    }
+
+    .pill .label {
+      color: #d9b878;
+      font-weight: 600;
+      font-size: 12px;
+      text-transform: uppercase;
+    }
+
+    .coin-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff5a8, #f5b727 65%, #b87308);
+      border: 1.5px solid #ffea85;
+      display: inline-block;
+    }
+
+    #progress-wrap {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(360px, 44vw);
+      z-index: 10;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    #progress-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: #ffe3a3;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
+      margin-bottom: 5px;
+    }
+
+    #progress-bar {
+      width: 100%;
+      height: 10px;
+      background: rgba(20, 14, 8, 0.78);
+      border: 1.5px solid rgba(244, 196, 98, 0.65);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    #progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e07a24, #f5c342, #fff1a8);
+      transition: width 0.08s linear;
+    }
+
+    #mute-btn {
+      pointer-events: auto;
+      cursor: pointer;
+      background: rgba(20, 14, 8, 0.72);
+      border: 1.5px solid rgba(244, 196, 98, 0.55);
+      color: #ffe6a8;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    #mute-btn:hover {
+      background: rgba(55, 38, 18, 0.9);
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at center, rgba(20, 13, 6, 0.45), rgba(10, 7, 3, 0.82));
+      z-index: 20;
+      padding: 20px;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(42, 29, 16, 0.95), rgba(22, 15, 8, 0.96));
+      border: 2px solid #e6b44c;
+      border-radius: 20px;
+      padding: 34px 40px;
+      max-width: 440px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 232, 165, 0.35);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #211508;
+      background: linear-gradient(90deg, #f3be47, #ffe391);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 36px;
+      letter-spacing: 1px;
+      color: #ffe299;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: #d8be8f;
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 24px;
+      text-align: left;
+    }
+
+    .ctrl {
+      background: rgba(14, 9, 4, 0.55);
+      border: 1px solid rgba(230, 180, 76, 0.28);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      color: #e9d2a2;
+    }
+
+    .ctrl kbd {
+      display: inline-block;
+      background: #3d2a16;
+      border: 1px solid #c9973b;
+      border-radius: 5px;
+      padding: 2px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffe4a3;
+      margin-right: 4px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px 0 24px;
+    }
+
+    .stat-box {
+      background: rgba(14, 9, 4, 0.55);
+      border: 1px solid rgba(230, 180, 76, 0.35);
+      border-radius: 12px;
+      padding: 12px 8px;
+    }
+
+    .stat-val {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffe08a;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #c7ab75;
+      margin-top: 2px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px 20px;
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #211406;
+      background: linear-gradient(180deg, #ffd970, #e39e25);
+      box-shadow: 0 5px 0 #99620d, 0 10px 24px rgba(0, 0, 0, 0.45);
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+
+    .btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #99620d, 0 5px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    @media (max-width: 640px) {
+      #hud { padding: 12px; }
+      .pill { padding: 6px 11px; font-size: 13px; }
+      #progress-wrap { top: 62px; width: 78vw; }
+      .card { padding: 26px 22px; }
+      h1 { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud">
+    <div class="hud-group">
+      <div class="pill"><span class="label">Score</span> <span id="score">0</span></div>
+      <div class="pill"><span class="coin-icon"></span> <span id="coins">0</span></div>
+    </div>
+    <div class="hud-group">
+      <button id="mute-btn" type="button" title="Toggle Sound">Sound: On</button>
+    </div>
+  </div>
+
+  <div id="progress-wrap">
+    <div id="progress-label">Level 1: Ancient Sanctum — <span id="dist">0</span> / 1000m</div>
+    <div id="progress-bar"><div id="progress-fill"></div></div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-overlay" class="overlay">
+    <div class="card">
+      <div class="badge">Level 1</div>
+      <h1>TEMPLE RUN</h1>
+      <p class="subtitle">Escape the <strong>Ancient Sanctum</strong>! Dodge stone barriers, slide under arches, and reach the Golden Gate at 1000m.</p>
+      <div class="controls-grid">
+        <div class="ctrl"><kbd>←</kbd><kbd>→</kbd> or <kbd>A</kbd><kbd>D</kbd> Switch lane</div>
+        <div class="ctrl"><kbd>↑</kbd><kbd>W</kbd><kbd>Space</kbd> Jump</div>
+        <div class="ctrl"><kbd>↓</kbd><kbd>S</kbd> Slide</div>
+        <div class="ctrl">Touch: Swipe to move</div>
+      </div>
+      <button id="start-btn" class="btn" type="button">Start Run</button>
+    </div>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="gameover-overlay" class="overlay hidden">
+    <div class="card">
+      <div class="badge">Try Again</div>
+      <h1>STUMBLED!</h1>
+      <p class="subtitle">The temple claimed another runner. Watch the arches and low barriers!</p>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-val" id="go-dist">0m</div><div class="stat-lbl">Distance</div></div>
+        <div class="stat-box"><div class="stat-val" id="go-coins">0</div><div class="stat-lbl">Coins</div></div>
+        <div class="stat-box"><div class="stat-val" id="go-score">0</div><div class="stat-lbl">Score</div></div>
+      </div>
+      <button id="retry-btn" class="btn" type="button">Run Again</button>
+    </div>
+  </div>
+
+  <!-- Level Complete Screen -->
+  <div id="win-overlay" class="overlay hidden">
+    <div class="card">
+      <div class="badge">Level 1 Complete</div>
+      <h1>ESCAPED!</h1>
+      <p class="subtitle">You reached the Golden Gate and escaped the Ancient Sanctum!</p>
+      <div class="stats">
+        <div class="stat-box"><div class="stat-val" id="win-time">0s</div><div class="stat-lbl">Time</div></div>
+        <div class="stat-box"><div class="stat-val" id="win-coins">0</div><div class="stat-lbl">Coins</div></div>
+        <div class="stat-box"><div class="stat-val" id="win-score">0</div><div class="stat-lbl">Score</div></div>
+      </div>
+      <button id="playagain-btn" class="btn" type="button">Play Again</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('game');
+      const ctx = canvas.getContext('2d');
+
+      // UI elements
+      const scoreEl = document.getElementById('score');
+      const coinsEl = document.getElementById('coins');
+      const distEl = document.getElementById('dist');
+      const progressFill = document.getElementById('progress-fill');
+      const muteBtn = document.getElementById('mute-btn');
+
+      const startOverlay = document.getElementById('start-overlay');
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+      const winOverlay = document.getElementById('win-overlay');
+
+      const startBtn = document.getElementById('start-btn');
+      const retryBtn = document.getElementById('retry-btn');
+      const playAgainBtn = document.getElementById('playagain-btn');
+
+      // Resize handling
+      let W = 0, H = 0, dpr = 1;
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // Web Audio API (no external assets)
+      let audioCtx = null;
+      let muted = false;
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function playTone(freq, endFreq, dur, type = 'sine', vol = 0.08) {
+        if (muted || !audioCtx) return;
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+        }
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+
+      function sfxCoin() {
+        playTone(880, 1320, 0.11, 'triangle', 0.09);
+        setTimeout(() => playTone(1320, 1760, 0.09, 'sine', 0.06), 45);
+      }
+      function sfxJump() { playTone(220, 520, 0.16, 'triangle', 0.08); }
+      function sfxSlide() { playTone(260, 110, 0.18, 'sawtooth', 0.05); }
+      function sfxLane() { playTone(320, 420, 0.06, 'sine', 0.04); }
+      function sfxHit() {
+        playTone(150, 45, 0.35, 'sawtooth', 0.14);
+        setTimeout(() => playTone(95, 38, 0.3, 'square', 0.08), 60);
+      }
+      function sfxWin() {
+        [523, 659, 784, 1046].forEach((f, i) => {
+          setTimeout(() => playTone(f, f * 1.02, 0.24, 'triangle', 0.09), i * 110);
+        });
+      }
+
+      muteBtn.addEventListener('click', () => {
+        muted = !muted;
+        muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      });
+
+      // Level constants
+      const LEVEL_DISTANCE = 1000; // meters
+      const Z_FAR = 140;           // horizon depth
+      const Z_PLAYER = 8;          // player z position
+      const LANE_WIDTH = 2.6;      // world units between lane centers
+      const BASE_SPEED = 36;       // world units per sec (~18 m/s)
+      const MAX_SPEED = 58;
+
+      // Game state
+      let state = 'menu'; // 'menu' | 'playing' | 'gameover' | 'win'
+      let distance = 0;   // meters
+      let worldZ = 0;     // scrolling offset
+      let speed = BASE_SPEED;
+      let score = 0;
+      let coins = 0;
+      let elapsed = 0;
+      let shake = 0;
+
+      // Player state
+      const player = {
+        lane: 0,        // -1, 0, 1
+        x: 0,           // interpolated lane position
+        y: 0,           // vertical jump height
+        vy: 0,
+        sliding: 0,     // seconds remaining
+        runPhase: 0
+      };
+
+      // World entities
+      let obstacles = []; // { lane, z, type: 'low' | 'overhead' | 'pillar' }
+      let coinItems = []; // { lane, z, y, collected }
+      let particles = []; // { x, y, vx, vy, life, maxLife, color, size }
+      let nextSpawnZ = 52;
+
+      function resetGame() {
+        state = 'playing';
+        distance = 0;
+        worldZ = 0;
+        speed = BASE_SPEED;
+        score = 0;
+        coins = 0;
+        elapsed = 0;
+        shake = 0;
+
+        player.lane = 0;
+        player.x = 0;
+        player.y = 0;
+        player.vy = 0;
+        player.sliding = 0;
+        player.runPhase = 0;
+
+        obstacles = [];
+        coinItems = [];
+        particles = [];
+        nextSpawnZ = 54;
+
+        updateHUD();
+        startOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        winOverlay.classList.add('hidden');
+      }
+
+      function updateHUD() {
+        const d = Math.min(LEVEL_DISTANCE, Math.floor(distance));
+        scoreEl.textContent = Math.floor(score).toString();
+        coinsEl.textContent = coins.toString();
+        distEl.textContent = d.toString();
+        progressFill.style.width = `${(d / LEVEL_DISTANCE) * 100}%`;
+      }
+
+      // Perspective projection helper
+      // world (x, y, z) -> screen (sx, sy, scale)
+      function project(x, y, z) {
+        const horizonY = H * 0.30;
+        const fov = Math.min(W, H) * 0.92;
+        const depth = Math.max(0.5, z);
+        const scale = fov / (depth + 5);
+        const sx = W * 0.5 + x * scale;
+        const sy = horizonY + (3.6 - y) * scale;
+        return { sx, sy, scale };
+      }
+
+      function spawnBurst(sx, sy, color, count = 10) {
+        for (let i = 0; i < count; i++) {
+          const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+          const spd = 70 + Math.random() * 140;
+          particles.push({
+            x: sx,
+            y: sy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 40,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            color,
+            size: 3 + Math.random() * 4
+          });
+        }
+      }
+
+      function spawnPattern(spawnZ) {
+        // Stop spawning obstacles right before the Golden Gate
+        const distAtSpawn = distance + (spawnZ - Z_PLAYER) * 0.5;
+        if (distAtSpawn > LEVEL_DISTANCE - 35) return;
+
+        const r = Math.random();
+        const lanes = [-1, 0, 1];
+
+        if (r < 0.30) {
+          // Single low barrier + coin arc above it
+          const lane = lanes[Math.floor(Math.random() * 3)];
+          obstacles.push({ lane, z: spawnZ, type: 'low' });
+          for (let i = -2; i <= 2; i++) {
+            coinItems.push({
+              lane,
+              z: spawnZ + i * 3.5,
+              y: 1.65 - Math.abs(i) * 0.3,
+              collected: false
+            });
+          }
+        } else if (r < 0.58) {
+          // Overhead arch across 1 lane (or 2 lanes later in level)
+          const lane = lanes[Math.floor(Math.random() * 3)];
+          obstacles.push({ lane, z: spawnZ, type: 'overhead' });
+          for (let i = -1; i <= 2; i++) {
+            coinItems.push({
+              lane,
+              z: spawnZ + i * 3.8,
+              y: 0.55,
+              collected: false
+            });
+          }
+        } else if (r < 0.80) {
+          // Two tall pillars leaving one safe lane
+          const safe = lanes[Math.floor(Math.random() * 3)];
+          for (const l of lanes) {
+            if (l !== safe) {
+              obstacles.push({ lane: l, z: spawnZ, type: 'pillar' });
+            }
+          }
+          for (let i = -1; i <= 2; i++) {
+            coinItems.push({
+              lane: safe,
+              z: spawnZ + i * 4.2,
+              y: 0.9,
+              collected: false
+            });
+          }
+        } else {
+          // Wide overhead arch across all 3 lanes (must slide!)
+          for (const l of lanes) {
+            obstacles.push({ lane: l, z: spawnZ, type: 'overhead' });
+          }
+          const coinLane = lanes[Math.floor(Math.random() * 3)];
+          for (let i = -1; i <= 1; i++) {
+            coinItems.push({
+              lane: coinLane,
+              z: spawnZ + i * 4,
+              y: 0.55,
+              collected: false
+            });
+          }
+        }
+      }
+
+      // Controls
+      function moveLeft() {
+        if (state !== 'playing') return;
+        if (player.lane > -1) {
+          player.lane--;
+          sfxLane();
+        }
+      }
+      function moveRight() {
+        if (state !== 'playing') return;
+        if (player.lane < 1) {
+          player.lane++;
+          sfxLane();
+        }
+      }
+      function jump() {
+        if (state !== 'playing') return;
+        if (player.y <= 0.05) {
+          player.vy = 14.5;
+          player.sliding = 0;
+          sfxJump();
+        }
+      }
+      function slide() {
+        if (state !== 'playing') return;
+        if (player.y > 0.2) {
+          // Fast drop into slide
+          player.vy = -18;
+        }
+        player.sliding = 0.65;
+        sfxSlide();
+      }
+
+      window.addEventListener('keydown', (e) => {
+        ensureAudio();
+        const k = e.key.toLowerCase();
+        if (['arrowleft', 'arrowright', 'arrowup', 'arrowdown', ' '].includes(k)) {
+          e.preventDefault();
+        }
+        if (state !== 'playing' && (k === 'enter' || k === ' ')) {
+          resetGame();
+          return;
+        }
+        if (k === 'arrowleft' || k === 'a') moveLeft();
+        else if (k === 'arrowright' || k === 'd') moveRight();
+        else if (k === 'arrowup' || k === 'w' || k === ' ') jump();
+        else if (k === 'arrowdown' || k === 's') slide();
+      });
+
+      // Touch / Swipe controls
+      let touchStartX = 0, touchStartY = 0;
+      canvas.addEventListener('touchstart', (e) => {
+        ensureAudio();
+        if (!e.touches.length) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+      canvas.addEventListener('touchend', (e) => {
+        if (!e.changedTouches.length || state !== 'playing') return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        const absX = Math.abs(dx), absY = Math.abs(dy);
+        if (Math.max(absX, absY) < 24) return;
+        if (absX > absY) {
+          if (dx < 0) moveLeft(); else moveRight();
+        } else {
+          if (dy < 0) jump(); else slide();
+        }
+      }, { passive: true });
+
+      startBtn.addEventListener('click', () => { ensureAudio(); resetGame(); });
+      retryBtn.addEventListener('click', () => { ensureAudio(); resetGame(); });
+      playAgainBtn.addEventListener('click', () => { ensureAudio(); resetGame(); });
+
+      // Update loop
+      function update(dt) {
+        if (shake > 0) shake = Math.max(0, shake - dt * 28);
+
+        // Update particles regardless of state
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 320 * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        if (state !== 'playing') {
+          worldZ += dt * 14;
+          player.runPhase += dt * 8;
+          return;
+        }
+
+        elapsed += dt;
+        const progress = Math.min(1, distance / LEVEL_DISTANCE);
+        speed = BASE_SPEED + (MAX_SPEED - BASE_SPEED) * progress;
+
+        const dz = speed * dt;
+        worldZ += dz;
+        distance += dz * 0.5;
+        score += dz * 0.9;
+        player.runPhase += dt * (10 + progress * 5);
+
+        // Smooth lane movement
+        const targetX = player.lane * LANE_WIDTH;
+        player.x += (targetX - player.x) * Math.min(1, dt * 16);
+
+        // Jump physics
+        if (player.y > 0 || player.vy > 0) {
+          player.y += player.vy * dt;
+          player.vy -= 38 * dt;
+          if (player.y <= 0) {
+            player.y = 0;
+            player.vy = 0;
+          }
+        }
+
+        // Slide timer
+        if (player.sliding > 0) {
+          player.sliding = Math.max(0, player.sliding - dt);
+        }
+
+        // Spawn new patterns
+        nextSpawnZ -= dz;
+        if (nextSpawnZ <= 0) {
+          spawnPattern(Z_FAR - 10);
+          nextSpawnZ = Math.max(24, 34 - progress * 8);
+        }
+
+        // Move & check coins
+        for (let i = coinItems.length - 1; i >= 0; i--) {
+          const c = coinItems[i];
+          c.z -= dz;
+          if (!c.collected && c.z < Z_PLAYER + 2.2 && c.z > Z_PLAYER - 2.2) {
+            const cx = c.lane * LANE_WIDTH;
+            if (Math.abs(player.x - cx) < 1.35 && Math.abs(player.y + 1.0 - c.y) < 1.8) {
+              c.collected = true;
+              coins++;
+              score += 25;
+              sfxCoin();
+              const pt = project(cx, c.y, c.z);
+              spawnBurst(pt.sx, pt.sy, '#ffe26a', 8);
+            }
+          }
+          if (c.z < -2 || c.collected) coinItems.splice(i, 1);
+        }
+
+        // Move & check obstacles
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const o = obstacles[i];
+          o.z -= dz;
+
+          if (o.z < Z_PLAYER + 1.2 && o.z > Z_PLAYER - 1.2) {
+            const ox = o.lane * LANE_WIDTH;
+            if (Math.abs(player.x - ox) < 1.15) {
+              let hit = false;
+              if (o.type === 'low') {
+                if (player.y < 1.1) hit = true;
+              } else if (o.type === 'overhead') {
+                if (player.sliding <= 0 && player.y < 2.3) hit = true;
+              } else if (o.type === 'pillar') {
+                hit = true;
+              }
+
+              if (hit) {
+                state = 'gameover';
+                shake = 14;
+                sfxHit();
+                const pt = project(player.x, player.y + 1.2, Z_PLAYER);
+                spawnBurst(pt.sx, pt.sy, '#ff8e52', 18);
+                document.getElementById('go-dist').textContent = `${Math.floor(distance)}m`;
+                document.getElementById('go-coins').textContent = `${coins}`;
+                document.getElementById('go-score').textContent = `${Math.floor(score)}`;
+                gameoverOverlay.classList.remove('hidden');
+                return;
+              }
+            }
+          }
+
+          if (o.z < -4) obstacles.splice(i, 1);
+        }
+
+        // Check level win condition
+        if (distance >= LEVEL_DISTANCE) {
+          distance = LEVEL_DISTANCE;
+          state = 'win';
+          score += 500;
+          sfxWin();
+          document.getElementById('win-time').textContent = `${elapsed.toFixed(1)}s`;
+          document.getElementById('win-coins').textContent = `${coins}`;
+          document.getElementById('win-score').textContent = `${Math.floor(score)}`;
+          winOverlay.classList.remove('hidden');
+        }
+
+        updateHUD();
+      }
+
+      // Drawing helpers
+      function drawBackground() {
+        const horizonY = H * 0.30;
+
+        // Warm golden jungle sky
+        const sky = ctx.createLinearGradient(0, 0, 0, horizonY + 40);
+        sky.addColorStop(0, '#1e352d');
+        sky.addColorStop(0.55, '#6b5e35');
+        sky.addColorStop(1, '#e6a84c');
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, horizonY + 40);
+
+        // Glowing sun near horizon
+        const sunX = W * 0.5;
+        const sunY = horizonY - 12;
+        const sunGlow = ctx.createRadialGradient(sunX, sunY, 10, sunX, sunY, Math.min(W, H) * 0.34);
+        sunGlow.addColorStop(0, 'rgba(255, 240, 175, 0.95)');
+        sunGlow.addColorStop(0.25, 'rgba(255, 198, 92, 0.45)');
+        sunGlow.addColorStop(1, 'rgba(255, 180, 70, 0)');
+        ctx.fillStyle = sunGlow;
+        ctx.fillRect(0, 0, W, H * 0.6);
+
+        // Distant jungle silhouettes
+        ctx.fillStyle = '#1d2b1e';
+        ctx.beginPath();
+        ctx.moveTo(0, horizonY + 12);
+        for (let x = 0; x <= W; x += 60) {
+          const h = 18 + Math.sin(x * 0.025) * 14 + Math.cos(x * 0.06) * 8;
+          ctx.lineTo(x, horizonY - h);
+        }
+        ctx.lineTo(W, horizonY + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        // Ground below horizon
+        const ground = ctx.createLinearGradient(0, horizonY, 0, H);
+        ground.addColorStop(0, '#1d321c');
+        ground.addColorStop(0.35, '#223a20');
+        ground.addColorStop(1, '#122012');
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, horizonY, W, H - horizonY);
+      }
+
+      function drawTrack() {
+        const roadHalf = LANE_WIDTH * 1.65;
+        const segLen = 7;
+        const offset = worldZ % segLen;
+
+        for (let z = Z_FAR; z >= 2; z -= segLen) {
+          const z1 = z - offset;
+          const z2 = z1 + segLen;
+          if (z2 < 1) continue;
+          const cz1 = Math.max(1, z1);
+
+          const pL1 = project(-roadHalf, 0, cz1);
+          const pR1 = project(roadHalf, 0, cz1);
+          const pL2 = project(-roadHalf, 0, z2);
+          const pR2 = project(roadHalf, 0, z2);
+
+          const stripe = Math.floor((z + Math.floor(worldZ / segLen) * segLen) / segLen) % 2 === 0;
+          ctx.fillStyle = stripe ? '#8c7554' : '#7a6547';
+          ctx.beginPath();
+          ctx.moveTo(pL1.sx, pL1.sy);
+          ctx.lineTo(pR1.sx, pR1.sy);
+          ctx.lineTo(pR2.sx, pR2.sy);
+          ctx.lineTo(pL2.sx, pL2.sy);
+          ctx.closePath();
+          ctx.fill();
+
+          // Mossy stone curbs
+          ctx.fillStyle = stripe ? '#4f5d38' : '#404d2c';
+          const curbW = 0.55;
+          const cL1 = project(-roadHalf - curbW, 0.2, cz1);
+          const cL2 = project(-roadHalf - curbW, 0.2, z2);
+          ctx.beginPath();
+          ctx.moveTo(cL1.sx, cL1.sy);
+          ctx.lineTo(pL1.sx, pL1.sy);
+          ctx.lineTo(pL2.sx, pL2.sy);
+          ctx.lineTo(cL2.sx, cL2.sy);
+          ctx.closePath();
+          ctx.fill();
+
+          const cR1 = project(roadHalf + curbW, 0.2, cz1);
+          const cR2 = project(roadHalf + curbW, 0.2, z2);
+          ctx.beginPath();
+          ctx.moveTo(pR1.sx, pR1.sy);
+          ctx.lineTo(cR1.sx, cR1.sy);
+          ctx.lineTo(cR2.sx, cR2.sy);
+          ctx.lineTo(pR2.sx, pR2.sy);
+          ctx.closePath();
+          ctx.fill();
+
+          // Subtle lane dividers
+          ctx.strokeStyle = 'rgba(255, 232, 180, 0.18)';
+          ctx.lineWidth = Math.max(1, pL1.scale * 0.06);
+          for (const divX of [-LANE_WIDTH * 0.5, LANE_WIDTH * 0.5]) {
+            const d1 = project(divX, 0.01, cz1);
+            const d2 = project(divX, 0.01, z2);
+            ctx.beginPath();
+            ctx.moveTo(d1.sx, d1.sy);
+            ctx.lineTo(d2.sx, d2.sy);
+            ctx.stroke();
+          }
+
+          // Side temple torches/pillars every 2 segments
+          if (stripe && z1 > 2) {
+            for (const side of [-1, 1]) {
+              const bx = side * (roadHalf + 1.3);
+              const base = project(bx, 0, z1);
+              const top = project(bx, 3.2, z1);
+              const pw = Math.max(2, base.scale * 0.65);
+
+              ctx.fillStyle = '#524432';
+              ctx.fillRect(top.sx - pw * 0.5, top.sy, pw, base.sy - top.sy);
+
+              // Flickering torch flame
+              const flicker = 0.85 + Math.sin(worldZ * 0.6 + z) * 0.18;
+              ctx.fillStyle = '#ff9c33';
+              ctx.beginPath();
+              ctx.arc(top.sx, top.sy - pw * 0.35, pw * 0.45 * flicker, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.fillStyle = '#fff0a6';
+              ctx.beginPath();
+              ctx.arc(top.sx, top.sy - pw * 0.35, pw * 0.22 * flicker, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+      }
+
+      function drawGoldenGate() {
+        const remainingMeters = LEVEL_DISTANCE - distance;
+        const gateZ = Z_PLAYER + remainingMeters * 2;
+        if (gateZ > Z_FAR || gateZ < 2) return;
+
+        const hw = LANE_WIDTH * 1.9;
+        const bL = project(-hw, 0, gateZ);
+        const bR = project(hw, 0, gateZ);
+        const tL = project(-hw, 7.2, gateZ);
+        const tR = project(hw, 7.2, gateZ);
+        const pw = Math.max(4, bL.scale * 1.1);
+
+        // Pillars
+        ctx.fillStyle = '#d4a13d';
+        ctx.fillRect(tL.sx - pw * 0.5, tL.sy, pw, bL.sy - tL.sy);
+        ctx.fillRect(tR.sx - pw * 0.5, tR.sy, pw, bR.sy - tR.sy);
+
+        // Arch beam
+        ctx.fillStyle = '#f2c14e';
+        ctx.fillRect(tL.sx - pw * 0.7, tL.sy - pw * 0.7, (tR.sx - tL.sx) + pw * 1.4, pw * 1.2);
+
+        // Glowing portal
+        ctx.fillStyle = 'rgba(255, 232, 130, 0.28)';
+        ctx.fillRect(tL.sx + pw * 0.4, tL.sy + pw * 0.5, (tR.sx - tL.sx) - pw * 0.8, bL.sy - tL.sy - pw * 0.5);
+      }
+
+      function drawObstacle(o) {
+        const x = o.lane * LANE_WIDTH;
+        const hw = LANE_WIDTH * 0.42;
+
+        if (o.type === 'low') {
+          const pL = project(x - hw, 0, o.z);
+          const pR = project(x + hw, 0, o.z);
+          const pT = project(x - hw, 1.35, o.z);
+          const h = pL.sy - pT.sy;
+          const w = pR.sx - pL.sx;
+
+          ctx.fillStyle = '#5c4028';
+          ctx.fillRect(pL.sx, pT.sy, w, h);
+          ctx.fillStyle = '#7d5938';
+          ctx.fillRect(pL.sx, pT.sy, w, h * 0.28);
+          ctx.strokeStyle = '#3b2615';
+          ctx.lineWidth = Math.max(1, pL.scale * 0.08);
+          ctx.strokeRect(pL.sx, pT.sy, w, h);
+        } else if (o.type === 'overhead') {
+          // Overhead stone beam (must slide under!)
+          const pL = project(x - hw - 0.15, 1.9, o.z);
+          const pR = project(x + hw + 0.15, 1.9, o.z);
+          const pT = project(x - hw - 0.15, 3.6, o.z);
+          const h = pL.sy - pT.sy;
+          const w = pR.sx - pL.sx;
+
+          // Side supports
+          ctx.fillStyle = '#473c2e';
+          ctx.fillRect(pL.sx, pT.sy, w * 0.12, project(x, 0, o.z).sy - pT.sy);
+          ctx.fillRect(pR.sx - w * 0.12, pT.sy, w * 0.12, project(x, 0, o.z).sy - pT.sy);
+
+          // Main hanging beam
+          ctx.fillStyle = '#6e5c45';
+          ctx.fillRect(pL.sx, pT.sy, w, h);
+          ctx.fillStyle = '#d98a36'; // warning stripe
+          ctx.fillRect(pL.sx, pL.sy - h * 0.2, w, h * 0.2);
+          ctx.strokeStyle = '#2d2419';
+          ctx.lineWidth = Math.max(1, pL.scale * 0.07);
+          ctx.strokeRect(pL.sx, pT.sy, w, h);
+        } else if (o.type === 'pillar') {
+          const pL = project(x - hw * 0.85, 0, o.z);
+          const pR = project(x + hw * 0.85, 0, o.z);
+          const pT = project(x - hw * 0.85, 5.2, o.z);
+          const h = pL.sy - pT.sy;
+          const w = pR.sx - pL.sx;
+
+          ctx.fillStyle = '#5e503d';
+          ctx.fillRect(pL.sx, pT.sy, w, h);
+          ctx.fillStyle = '#7c6b52';
+          ctx.fillRect(pL.sx + w * 0.15, pT.sy, w * 0.22, h);
+          ctx.fillStyle = '#483b2a';
+          ctx.fillRect(pL.sx - w * 0.08, pT.sy, w * 1.16, h * 0.1);
+          ctx.fillRect(pL.sx - w * 0.08, pL.sy - h * 0.08, w * 1.16, h * 0.08);
+        }
+      }
+
+      function drawCoin(c) {
+        const pt = project(c.lane * LANE_WIDTH, c.y, c.z);
+        const r = Math.max(2, pt.scale * 0.42);
+        const spin = Math.abs(Math.cos(worldZ * 0.15 + c.z * 0.25));
+        const rx = Math.max(1.5, r * spin);
+
+        ctx.save();
+        ctx.translate(pt.sx, pt.sy);
+        ctx.fillStyle = '#f5be31';
+        ctx.strokeStyle = '#fff3a8';
+        ctx.lineWidth = Math.max(1, r * 0.18);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, rx, r, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawPlayer() {
+        const shadowPt = project(player.x, 0.02, Z_PLAYER);
+        const shScale = Math.max(0.45, 1 - player.y * 0.14);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+        ctx.beginPath();
+        ctx.ellipse(shadowPt.sx, shadowPt.sy, shadowPt.scale * 0.72 * shScale, shadowPt.scale * 0.22 * shScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const bob = player.y > 0 ? 0 : Math.abs(Math.sin(player.runPhase)) * 0.16;
+        const p = project(player.x, player.y + bob, Z_PLAYER);
+        const s = p.scale;
+
+        ctx.save();
+        ctx.translate(p.sx, p.sy);
+
+        if (player.sliding > 0) {
+          // Sliding pose
+          ctx.fillStyle = '#c73e2e'; // red explorer jacket
+          ctx.fillRect(-s * 0.52, -s * 0.75, s * 1.04, s * 0.55);
+          ctx.fillStyle = '#f0c095'; // head
+          ctx.beginPath();
+          ctx.arc(0, -s * 0.98, s * 0.34, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#4a3019'; // hat
+          ctx.fillRect(-s * 0.45, -s * 1.24, s * 0.9, s * 0.14);
+        } else {
+          // Running legs
+          const stride = Math.sin(player.runPhase) * 0.28;
+          ctx.strokeStyle = '#3b2c1d';
+          ctx.lineWidth = Math.max(3, s * 0.24);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(-s * 0.22, -s * 0.85);
+          ctx.lineTo(-s * 0.25, -s * (0.1 + Math.max(0, stride)));
+          ctx.moveTo(s * 0.22, -s * 0.85);
+          ctx.lineTo(s * 0.25, -s * (0.1 + Math.max(0, -stride)));
+          ctx.stroke();
+
+          // Torso
+          ctx.fillStyle = '#c73e2e';
+          ctx.fillRect(-s * 0.42, -s * 1.85, s * 0.84, s * 1.05);
+
+          // Backpack
+          ctx.fillStyle = '#6e4e2a';
+          ctx.fillRect(-s * 0.32, -s * 1.72, s * 0.64, s * 0.62);
+
+          // Head
+          ctx.fillStyle = '#f0c095';
+          ctx.beginPath();
+          ctx.arc(0, -s * 2.18, s * 0.36, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Explorer hat
+          ctx.fillStyle = '#4a3019';
+          ctx.fillRect(-s * 0.52, -s * 2.42, s * 1.04, s * 0.13);
+          ctx.fillRect(-s * 0.3, -s * 2.66, s * 0.6, s * 0.26);
+        }
+
+        ctx.restore();
+      }
+
+      function drawParticles() {
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function render() {
+        ctx.save();
+        if (shake > 0) {
+          ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
+        }
+
+        drawBackground();
+        drawTrack();
+        drawGoldenGate();
+
+        // Depth-sort entities far -> near
+        const renderList = [];
+        for (const o of obstacles) {
+          if (o.z > 1 && o.z < Z_FAR) renderList.push({ z: o.z, kind: 'obs', item: o });
+        }
+        for (const c of coinItems) {
+          if (c.z > 1 && c.z < Z_FAR) renderList.push({ z: c.z, kind: 'coin', item: c });
+        }
+        renderList.sort((a, b) => b.z - a.z);
+
+        let playerDrawn = false;
+        for (const entry of renderList) {
+          if (!playerDrawn && entry.z < Z_PLAYER) {
+            drawPlayer();
+            playerDrawn = true;
+          }
+          if (entry.kind === 'obs') drawObstacle(entry.item);
+          else drawCoin(entry.item);
+        }
+        if (!playerDrawn) drawPlayer();
+
+        drawParticles();
+        ctx.restore();
+      }
+
+      // Main loop
+      let lastTime = performance.now();
+      function loop(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
